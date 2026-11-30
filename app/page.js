@@ -1,69 +1,125 @@
-import Image from "next/image";
+import Link from "next/link";
+import {
+  searchCows,
+  getVaccinationStatus,
+  STATUS_CONFIG,
+} from "@/lib/cows";
+import { SearchIcon, TagIcon, ChevronRightIcon } from "@/components/icons";
 
-export default function Home() {
+export default async function Home({ searchParams }) {
+  const params = await searchParams;
+  const raw = params?.q;
+  const query = (Array.isArray(raw) ? raw[0] : raw ?? "").trim();
+  const hasQuery = query.length > 0;
+  const results = searchCows(query);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="min-h-screen bg-[#f2f5f0]">
+      <header
+        className={`bg-emerald-900 px-5 text-white ${
+          hasQuery
+            ? "pb-8 pt-6"
+            : "flex min-h-screen flex-col justify-center pb-16"
+        }`}
+      >
+        <div className="mx-auto w-full max-w-md">
+          <div className="flex items-center gap-2">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-white/10">
+              <TagIcon className="size-5" />
+            </span>
+            <span className="text-lg font-bold tracking-tight">KartuSapi</span>
+          </div>
+
+          {!hasQuery && (
+            <div className="mt-10">
+              <h1 className="text-3xl font-extrabold leading-tight tracking-tight">
+                Cek status vaksin sapi
+              </h1>
+              <p className="mt-2 text-base text-emerald-100/80">
+                Cari dengan ID tag atau nama sapi.
+              </p>
+            </div>
+          )}
+
+          <form
+            action="/"
+            method="get"
+            role="search"
+            className={hasQuery ? "mt-5" : "mt-7"}
+          >
+            <label htmlFor="q" className="sr-only">
+              Cari sapi
+            </label>
+            <div className="flex items-center gap-2 rounded-2xl bg-white p-2 shadow-lg focus-within:ring-4 focus-within:ring-emerald-400/50">
+              <SearchIcon className="ml-2 size-5 shrink-0 text-gray-400" />
+              <input
+                id="q"
+                name="q"
+                type="search"
+                defaultValue={query}
+                placeholder="Contoh: XX-XX-XX-XX atau Bimo"
+                autoComplete="off"
+                className="min-w-0 flex-1 bg-transparent py-2 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+              >
+                Cari
+              </button>
+            </div>
+          </form>
+        </div>
+      </header>
+
+      {hasQuery && (
+        <section className="mx-auto max-w-md px-5 py-6">
+          <p className="text-sm text-gray-600">
+            {results.length > 0
+              ? `${results.length} sapi ditemukan untuk “${query}”`
+              : `Tidak ada sapi untuk “${query}”`}
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+
+          {results.length > 0 ? (
+            <ul className="mt-3 space-y-3">
+              {results.map((cow) => {
+                const status = getVaccinationStatus(cow);
+                const ui = STATUS_CONFIG[status];
+
+                return (
+                  <li key={cow.id}>
+                    <Link
+                      href={`/cows/${cow.id}`}
+                      className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 transition hover:ring-emerald-600/40 focus-visible:outline-2 focus-visible:outline-emerald-700"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="text-base font-bold text-gray-900">
+                          {cow.name}
+                        </p>
+                        <p className="mt-0.5 text-sm text-gray-500">
+                          <span className="font-mono text-xs">{cow.id}</span>
+                          {" · "}
+                          {cow.breed}
+                        </p>
+                        <span
+                          className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${ui.badge}`}
+                        >
+                          {ui.label}
+                        </span>
+                      </div>
+                      <ChevronRightIcon className="size-5 shrink-0 text-gray-400" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className="mt-3 rounded-2xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">
+              Periksa kembali ID tag atau ejaan nama sapi.
+            </div>
+          )}
+        </section>
+      )}
+    </main>
   );
 }
